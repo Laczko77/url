@@ -1,5 +1,6 @@
 package com.shortener.service;
 
+import com.shortener.dto.CachedShortUrl;
 import com.shortener.dto.CreateShortUrlRequest;
 import com.shortener.dto.ResolvedUrl;
 import com.shortener.dto.ShortUrlResponse;
@@ -22,6 +23,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,11 +33,19 @@ class ShortUrlServiceTest {
     @Mock
     private ShortUrlRepository shortUrlRepository;
 
+    @Mock
+    private ShortUrlCacheService shortUrlCacheService;
+
     private ShortUrlService shortUrlService;
 
     @BeforeEach
     void setUp() {
-        shortUrlService = new ShortUrlService(shortUrlRepository, new Base62Encoder(), "http://localhost:8080/");
+        shortUrlService = new ShortUrlService(
+                shortUrlRepository,
+                new Base62Encoder(),
+                shortUrlCacheService,
+                "http://localhost:8080/"
+        );
     }
 
     @Test
@@ -83,14 +93,16 @@ class ShortUrlServiceTest {
                 Instant.now().minus(2, ChronoUnit.DAYS),
                 Instant.now().minus(1, ChronoUnit.MINUTES)
         );
+        when(shortUrlCacheService.get("old-link")).thenReturn(Optional.empty());
         when(shortUrlRepository.findByShortCode("old-link")).thenReturn(Optional.of(expired));
 
         assertThatThrownBy(() -> shortUrlService.resolveOriginalUrl("old-link"))
                 .isInstanceOf(ShortUrlExpiredException.class);
+        verify(shortUrlCacheService, never()).put(any());
     }
 
     @Test
-    void shouldResolveActiveShortUrl() {
+    void shouldResolveActiveShortUrlFromDbAndPopulateCacheOnMiss() {
         ShortUrl active = new ShortUrl(
                 "active-link",
                 "https://spring.io",
@@ -98,12 +110,47 @@ class ShortUrlServiceTest {
                 Instant.now().minus(1, ChronoUnit.HOURS),
                 Instant.now().plus(1, ChronoUnit.DAYS)
         );
+        when(shortUrlCacheService.get("active-link")).thenReturn(Optional.empty());
         when(shortUrlRepository.findByShortCode("active-link")).thenReturn(Optional.of(active));
 
         ResolvedUrl resolved = shortUrlService.resolveOriginalUrl("active-link");
 
         assertThat(resolved.shortCode()).isEqualTo("active-link");
         assertThat(resolved.originalUrl()).isEqualTo("https://spring.io");
+        verify(shortUrlCacheService).put(any(CachedShortUrl.class));
+    }
+
+    @Test
+    void shouldResolveFromCacheWithoutQueryingDatabaseOnHit() {
+        CachedShortUrl cached = new CachedShortUrl(
+                42L,
+                "cached-link",
+                "https://redis.io",
+                Instant.now().plus(1, ChronoUnit.HOURS)
+        );
+        when(shortUrlCacheService.get("cached-link")).thenReturn(Optional.of(cached));
+
+        ResolvedUrl resolved = shortUrlService.resolveOriginalUrl("cached-link");
+
+        assertThat(resolved.id()).isEqualTo(42L);
+        assertThat(resolved.originalUrl()).isEqualTo("https://redis.io");
+        verify(shortUrlRepository, never()).findByShortCode(any());
+    }
+
+    @Test
+    void shouldEvictAndThrowGoneWhenCachedUrlIsExpired() {
+        CachedShortUrl expiredCached = new CachedShortUrl(
+                42L,
+                "expired-cached",
+                "https://redis.io",
+                Instant.now().minus(1, ChronoUnit.MINUTES)
+        );
+        when(shortUrlCacheService.get("expired-cached")).thenReturn(Optional.of(expiredCached));
+
+        assertThatThrownBy(() -> shortUrlService.resolveOriginalUrl("expired-cached"))
+                .isInstanceOf(ShortUrlExpiredException.class);
+        verify(shortUrlCacheService).evict("expired-cached");
+        verify(shortUrlRepository, never()).findByShortCode(any());
     }
 
     @Test
@@ -112,15 +159,17 @@ class ShortUrlServiceTest {
 
         assertThatThrownBy(() -> shortUrlService.deleteShortUrl("missing"))
                 .isInstanceOf(ShortUrlNotFoundException.class);
+        verify(shortUrlCacheService, never()).evict(any());
     }
 
     @Test
-    void shouldDeleteExistingShortUrl() {
+    void shouldDeleteExistingShortUrlAndEvictCache() {
         ShortUrl entity = new ShortUrl("del-me", "https://example.com", true, Instant.now(), null);
         when(shortUrlRepository.findByShortCode("del-me")).thenReturn(Optional.of(entity));
 
         shortUrlService.deleteShortUrl("del-me");
 
         verify(shortUrlRepository).delete(entity);
+        verify(shortUrlCacheService).evict("del-me");
     }
 }
