@@ -115,3 +115,15 @@ Egy URL-rövidítőnél az olvasási (átirányítási) forgalom jellemzően nag
    A `301`-es átirányítást a böngészők tartósan gyorsítótárazzák, így az ismételt kattintások el sem jutnának a szerverhez — ezzel elvesznének az analitikai adatok, és a link lejárata vagy törlése sem érvényesülne azonnal. A `302 Found` biztosítja, hogy minden átirányítás mérhető és kontrollálható maradjon.
 6. **IP-alapú Rate Limiting (`POST /api/urls`):**
    A `RateLimitFilter` csúszó időablakos algoritmussal védi a link-létrehozó végpontot (figyelembe véve az `X-Forwarded-For` proxy fejlécet), így megakadályozza a tömeges visszaéléseket (`429 Too Many Requests` + `Retry-After` fejléc).
+
+---
+
+## Továbbfejlesztési lehetőségek
+
+Bár a jelenlegi megoldás teljesíti a projekt minden funkcionális és DevOps követelményét, éles vagy nagyobb léptékű produkciós környezetben az alábbi irányokban érdemes továbbfejleszteni:
+
+* **Elosztott Rate Limiting Redis alapon:** Több backend példány (horizontális skálázás) esetén az in-memory `ConcurrentHashMap` helyett Redis `INCR` + `EXPIRE` vagy atomi Lua script használata, hogy a limitek példányokon átívelően is egységesek legyenek.
+* **Fenntartott aliasok és szekvencia-igazítás:** Rendszer-útvonalak (`api`, `swagger-ui`, `v3`, `actuator`) tiltása egyedi aliasként, valamint a `short_code_seq` szekvencia explicit léptetése a `V2__seed_data.sql` végén.
+* **Adatvédelem (GDPR):** A `click_events` táblában a nyers kliens IP-címek helyett maszkolt vagy sózott hash formátumú tárolás.
+* **Dashboard UX finomítások:** Törlés előtti megerősítő dialógus, ablakfókuszra / rövid link megnyitása után történő automatikus statisztika-frissítés, valamint a Recharts bundle külön chunkba választása (`manualChunks`).
+* **Frontend tesztlefedettség:** Komponens- és end-to-end tesztek hozzáadása Vitest / Playwright segítségével.
