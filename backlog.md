@@ -210,7 +210,7 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
 ## Készre jelentés (Definition of Done) ellenőrzőlista
 
 - [x] `docker compose up --build` tiszta gépen elindítja a teljes rendszert.
-- [ ] A GitHub Actions CI zöld, és a badge látható a `README.md` tetején.
+- [x] A GitHub Actions CI zöld, és a badge látható a `README.md` tetején.
 - [x] Minden előírt teszt létezik és sikeres (Base62, `410 Gone` lejárat, `409 Conflict` ütközés, `429` rate limit, Testcontainers end-to-end).
 - [x] Nincs jelszó vagy titkos kulcs a repóban (`.env.example` használatban).
 - [x] Conventional Commits stílusú commit történet.
