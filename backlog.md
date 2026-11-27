@@ -17,14 +17,14 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
 
 ## 0. Fázis — Projekt alapok és környezet (Setup)
 
-- [ ] **TASK-001** `[P0]` **Repo struktúra és konfigurációs alapok létrehozása**
+- [x] **TASK-001** `[P0]` **Repo struktúra és konfigurációs alapok létrehozása**
   * **Leírás:** A PRD szerinti mappaszerkezet (`backend/`, `frontend/`, `.github/workflows/`) és a környezeti változó sablon létrehozása.
   * **Elfogadási kritériumok:**
     * Létrejön a `backend/`, `frontend/` könyvtárstruktúra.
     * Elkészül a `.env.example` jelszavak és érzékeny kulcsok nélküli mintaértékekkel.
     * A `.gitignore` lefedi a Maven (`target/`), Node (`node_modules/`, `dist/`), IDE és `.env` fájlokat.
 
-- [ ] **TASK-002** `[P0]` **Spring Boot 3.x (Java 21) projekt inicializálása**
+- [x] **TASK-002** `[P0]` **Spring Boot 3.x (Java 21) projekt inicializálása**
   * **Leírás:** `backend/pom.xml` és a `com.shortener` alapcsomagok (`config`, `controller`, `dto`, `entity`, `exception`, `repository`, `service`) létrehozása.
   * **Elfogadási kritériumok:**
     * Függőségek felvéve: Spring Web, Spring Data JPA, Validation, Flyway, PostgreSQL Driver, Spring Data Redis, Springdoc OpenAPI, JUnit 5, Mockito, Testcontainers (PostgreSQL).
@@ -35,7 +35,7 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
 
 ## 1. Fázis — Alap backend, adatbázis, rövidítés és átirányítás
 
-- [ ] **TASK-101** `[P0]` **Flyway adatbázis séma és indexek (`V1__init_schema.sql`)**
+- [x] **TASK-101** `[P0]` **Flyway adatbázis séma és indexek (`V1__init_schema.sql`)**
   * **Függőség:** `TASK-002`
   * **Leírás:** A `short_urls` és `click_events` táblák, valamint a kritikus indexek létrehozása.
   * **Elfogadási kritériumok:**
@@ -43,7 +43,7 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * `click_events` tábla: `id` (BIGSERIAL PK), `short_url_id` (BIGINT, FK `short_urls(id) ON DELETE CASCADE`, NOT NULL), `clicked_at` (TIMESTAMP, NOT NULL), `ip_address` (VARCHAR(45)), `user_agent` (VARCHAR(512)), `browser` (VARCHAR(64)), `country` (VARCHAR(64)).
     * Indexek: `idx_short_urls_code` (UNIQUE) és `idx_click_events_url_date` (`short_url_id, clicked_at`).
 
-- [ ] **TASK-102** `[P1]` **Seed migráció létrehozása (`V2__seed_data.sql`)**
+- [x] **TASK-102** `[P1]` **Seed migráció létrehozása (`V2__seed_data.sql`)**
   * **Függőség:** `TASK-101`
   * **Leírás:** Mintaadatok betöltése, hogy a dashboard grafikonok és toplisták az első indítás után azonnal látványosak legyenek.
   * **Elfogadási kritériumok:**
@@ -51,7 +51,7 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * 30–50 minta kattintás a `click_events` táblában az elmúlt 7 napra elosztva, többféle böngészővel.
     * A `short_urls.click_count` értékei összhangban vannak a hozzájuk tartozó `click_events` sorok számával.
 
-- [ ] **TASK-103** `[P0]` **JPA entitások és Repository réteg**
+- [x] **TASK-103** `[P0]` **JPA entitások és Repository réteg**
   * **Függőség:** `TASK-101`
   * **Leírás:** `ShortUrl` és `ClickEvent` entitások, valamint a `ShortUrlRepository` és `ClickEventRepository` megvalósítása.
   * **Elfogadási kritériumok:**
@@ -59,14 +59,14 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * `ShortUrlRepository` támogatja a `shortCode` alapú keresést, létezés-ellenőrzést, és a toplistás lekérdezést (`clickCount` szerint csökkenő sorrendben).
     * Atomi `click_count` növelő lekérdezés (`UPDATE ShortUrl s SET s.clickCount = s.clickCount + 1 WHERE s.id = :id`) a versenyhelyzetek elkerülésére.
 
-- [ ] **TASK-104** `[P0]` **Base62 kódoló/dekódoló szolgáltatás (`Base62Encoder`)**
+- [x] **TASK-104** `[P0]` **Base62 kódoló/dekódoló szolgáltatás (`Base62Encoder`)**
   * **Függőség:** `TASK-002`
   * **Leírás:** Ütközésmentes Base62 (`0-9a-zA-Z`) konverter az adatbázis ID / szekvencia alapú rövid kód generálásához.
   * **Elfogadási kritériumok:**
     * `encode(long id)` és `decode(String code)` determinisztikus és bijektív (`decode(encode(x)) == x`).
     * Kezeli a `0` és nagy `long` értékeket, érvénytelen karakter esetén megfelelő kivételt dob.
 
-- [ ] **TASK-105** `[P0]` **URL validáció és globális hibakezelés (`@RestControllerAdvice`)**
+- [x] **TASK-105** `[P0]` **URL validáció és globális hibakezelés (`@RestControllerAdvice`)**
   * **Függőség:** `TASK-002`
   * **Leírás:** DTO rekordok (`CreateShortUrlRequest`, `ShortUrlResponse`, stb.) validációja és egységes hibaformátum kialakítása.
   * **Elfogadási kritériumok:**
@@ -74,7 +74,7 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * `customAlias` (ha meg van adva) csak alfanumerikus és kötőjel karaktereket tartalmazhat, max. 32 karakter (`400 Bad Request`).
     * Ütköző alias: `409 Conflict`; nem létező kód: `404 Not Found`; lejárt link: `410 Gone`; rate limit túllépés: `429 Too Many Requests`.
 
-- [ ] **TASK-106** `[P0]` **Rövid URL létrehozása, listázása és törlése (`POST /api/urls`, `GET /api/urls`, `DELETE /api/urls/{shortCode}`)**
+- [x] **TASK-106** `[P0]` **Rövid URL létrehozása, listázása és törlése (`POST /api/urls`, `GET /api/urls`, `DELETE /api/urls/{shortCode}`)**
   * **Függőség:** `TASK-103`, `TASK-104`, `TASK-105`
   * **Leírás:** A rövidítő üzleti logika (`ShortUrlService`) és a REST végpontok megvalósítása.
   * **Elfogadási kritériumok:**
@@ -82,7 +82,7 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * `GET /api/urls`: visszaadja a linkek listáját az összes kattintásszámmal (alapértelmezetten toplista sorrendben).
     * `DELETE /api/urls/{shortCode}`: törli a linket (és kaszkádolva a kattintásokat), nem létező kód esetén `404`.
 
-- [ ] **TASK-107** `[P0]` **HTTP 302 átirányítás és aszinkron kattintás-naplózás (`GET /{shortCode}`)**
+- [x] **TASK-107** `[P0]` **HTTP 302 átirányítás és aszinkron kattintás-naplózás (`GET /{shortCode}`)**
   * **Függőség:** `TASK-103`, `TASK-105`, `TASK-106`
   * **Leírás:** Átirányító controller, `AsyncConfig` (`@EnableAsync`), `User-Agent` böngésző-kinyerés és aszinkron `ClickEvent` mentés.
   * **Elfogadási kritériumok:**
@@ -90,7 +90,7 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * Lejárt (`expiresAt < now`) link esetén `410 Gone` választ ad és nem irányít át.
     * Sikeres átirányításkor `@Async` módon menti a `ClickEvent` rekordot (időpont, IP-cím, `user_agent`, kinyert `browser`, opcionális `country`) és növeli a `click_count` értékét anélkül, hogy lassítaná a 302-es választ.
 
-- [ ] **TASK-108** `[P0]` **1. fázis Unit és Integrációs tesztek**
+- [x] **TASK-108** `[P0]` **1. fázis Unit és Integrációs tesztek**
   * **Függőség:** `TASK-104`, `TASK-106`, `TASK-107`
   * **Leírás:** Alapvető unit tesztek és Testcontainers (PostgreSQL) alapú integrációs teszt megírása.
   * **Elfogadási kritériumok:**
