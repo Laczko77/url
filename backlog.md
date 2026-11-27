@@ -144,14 +144,14 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
 
 ## 3. Fázis — Frontend Dashboard (React + Vite)
 
-- [ ] **TASK-301** `[P1]` **React (Vite) projekt inicializálása és API kliens**
+- [x] **TASK-301** `[P1]` **React (Vite) projekt inicializálása és API kliens**
   * **Függőség:** `TASK-204`
   * **Leírás:** `frontend/` alkalmazás létrehozása Vite-tal, választott grafikonkönyvtárral (Recharts vagy Chart.js), és központi API kommunikációs réteggel.
   * **Elfogadási kritériumok:**
     * Konfigurálható backend URL (`VITE_API_BASE_URL` / Vite proxy).
     * Tiszta, reszponzív alap elrendezés (fejléc, rövidítő szekció, táblázat, statisztika nézet).
 
-- [ ] **TASK-302** `[P1]` **URL rövidítő űrlap**
+- [x] **TASK-302** `[P1]` **URL rövidítő űrlap**
   * **Függőség:** `TASK-301`, `TASK-106`
   * **Leírás:** Interaktív űrlap az új rövid linkek létrehozásához és azonnali másolásához.
   * **Elfogadási kritériumok:**
@@ -159,14 +159,14 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * Sikeres létrehozás után megjeleníti a rövid linket egy "Másolás" gombbal (vágólapra másolás visszajelzéssel).
     * Érthetően megjeleníti a backend hibákat (`400` validáció, `409` foglalt alias, `429` rate limit).
 
-- [ ] **TASK-303** `[P1]` **Top linkek táblázat és műveletek**
+- [x] **TASK-303** `[P1]` **Top linkek táblázat és műveletek**
   * **Függőség:** `TASK-301`, `TASK-106`
   * **Leírás:** A létrehozott és seedelt linkek listázása kattintásszám szerinti sorrendben.
   * **Elfogadási kritériumok:**
     * Oszlopok: rövid URL (kattintható + másolás gomb), eredeti URL, kattintásszám, lejárati idő, műveletek ("Statisztika" gomb, "Törlés" gomb).
     * Új link létrehozása vagy törlése után a lista frissül.
 
-- [ ] **TASK-304** `[P1]` **Részletes statisztika nézet (Grafikonok)**
+- [x] **TASK-304** `[P1]` **Részletes statisztika nézet (Grafikonok)**
   * **Függőség:** `TASK-301`, `TASK-201`, `TASK-303`
   * **Leírás:** Egy kiválasztott rövid link napi kattintásainak és böngésző megoszlásának vizualizálása.
   * **Elfogadási kritériumok:**
