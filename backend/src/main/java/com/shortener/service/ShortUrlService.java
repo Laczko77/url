@@ -1,5 +1,6 @@
 package com.shortener.service;
 
+import com.shortener.dto.CachedShortUrl;
 import com.shortener.dto.CreateShortUrlRequest;
 import com.shortener.dto.ResolvedUrl;
 import com.shortener.dto.ShortUrlResponse;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Üzleti logika a rövid URL-ek létrehozásához, feloldásához, listázásához és törléséhez.
@@ -26,15 +28,18 @@ public class ShortUrlService {
 
     private final ShortUrlRepository shortUrlRepository;
     private final Base62Encoder base62Encoder;
+    private final ShortUrlCacheService shortUrlCacheService;
     private final String baseUrl;
 
     public ShortUrlService(
             ShortUrlRepository shortUrlRepository,
             Base62Encoder base62Encoder,
+            ShortUrlCacheService shortUrlCacheService,
             @Value("${app.base-url:http://localhost:8080}") String baseUrl
     ) {
         this.shortUrlRepository = shortUrlRepository;
         this.base62Encoder = base62Encoder;
+        this.shortUrlCacheService = shortUrlCacheService;
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
     }
 
@@ -76,12 +81,30 @@ public class ShortUrlService {
 
     @Transactional(readOnly = true)
     public ResolvedUrl resolveOriginalUrl(String shortCode) {
+        Instant now = Instant.now();
+        Optional<CachedShortUrl> cached = shortUrlCacheService.get(shortCode);
+        if (cached.isPresent()) {
+            CachedShortUrl entry = cached.get();
+            if (entry.expiresAt() != null && !entry.expiresAt().isAfter(now)) {
+                shortUrlCacheService.evict(shortCode);
+                throw new ShortUrlExpiredException(shortCode);
+            }
+            return new ResolvedUrl(entry.id(), entry.shortCode(), entry.originalUrl());
+        }
+
         ShortUrl entity = shortUrlRepository.findByShortCode(shortCode)
                 .orElseThrow(() -> new ShortUrlNotFoundException(shortCode));
 
-        if (entity.isExpired(Instant.now())) {
+        if (entity.isExpired(now)) {
             throw new ShortUrlExpiredException(shortCode);
         }
+
+        shortUrlCacheService.put(new CachedShortUrl(
+                entity.getId(),
+                entity.getShortCode(),
+                entity.getOriginalUrl(),
+                entity.getExpiresAt()
+        ));
 
         return new ResolvedUrl(entity.getId(), entity.getShortCode(), entity.getOriginalUrl());
     }
@@ -91,6 +114,7 @@ public class ShortUrlService {
         ShortUrl entity = shortUrlRepository.findByShortCode(shortCode)
                 .orElseThrow(() -> new ShortUrlNotFoundException(shortCode));
         shortUrlRepository.delete(entity);
+        shortUrlCacheService.evict(shortCode);
     }
 
     private String generateUniqueBase62Code() {
