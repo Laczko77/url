@@ -178,7 +178,7 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
 
 ## 4. Fázis — DevOps, CI/CD és Dokumentáció
 
-- [ ] **TASK-401** `[P1]` **Dockerizálás (`backend/Dockerfile` és `docker-compose.yml`)**
+- [x] **TASK-401** `[P1]` **Dockerizálás (`backend/Dockerfile` és `docker-compose.yml`)**
   * **Függőség:** `TASK-102`, `TASK-203`, `TASK-304`
   * **Leírás:** Multi-stage backend Dockerfile, `docker-compose.yml` (`db`, `redis`, `api` + igény szerint `frontend` szolgáltatás), valamint tiszta gépes indíthatóság biztosítása.
   * **Elfogadási kritériumok:**
@@ -186,14 +186,14 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * `docker-compose.yml` tartalmazza a `postgres:16` healthchecket, `redis:7-alpine`-t és az `api` (valamint opcionálisan `frontend`) szolgáltatást.
     * `docker compose up --build` egy paranccsal hibátlanul elindítja a környezetet tiszta gépen is.
 
-- [ ] **TASK-402** `[P1]` **GitHub Actions CI pipeline (`.github/workflows/ci.yml`)**
+- [x] **TASK-402** `[P1]` **GitHub Actions CI pipeline (`.github/workflows/ci.yml`)**
   * **Függőség:** `TASK-108`, `TASK-205`
   * **Leírás:** Automatikus build és tesztfuttatás minden `push` és `pull_request` eseményre.
   * **Elfogadási kritériumok:**
     * `.github/workflows/ci.yml` futtatja a `mvn -B verify` parancsot Java 21-en Maven cache-sel (és igény szerint a frontend buildet is).
     * A CI pipeline zöld a repóban.
 
-- [ ] **TASK-403** `[P1]` **`README.md` véglegesítése és rendszertervezési dokumentáció**
+- [x] **TASK-403** `[P1]` **`README.md` véglegesítése és rendszertervezési dokumentáció**
   * **Függőség:** `TASK-401`, `TASK-402`
   * **Leírás:** A PRD 10. szekciója szerinti teljes körű README megírása.
   * **Elfogadási kritériumok:**
@@ -209,9 +209,9 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
 
 ## Készre jelentés (Definition of Done) ellenőrzőlista
 
-- [ ] `docker compose up --build` tiszta gépen elindítja a teljes rendszert.
+- [x] `docker compose up --build` tiszta gépen elindítja a teljes rendszert.
 - [ ] A GitHub Actions CI zöld, és a badge látható a `README.md` tetején.
-- [ ] Minden előírt teszt létezik és sikeres (Base62, `410 Gone` lejárat, `409 Conflict` ütközés, `429` rate limit, Testcontainers end-to-end).
-- [ ] Nincs jelszó vagy titkos kulcs a repóban (`.env.example` használatban).
-- [ ] Conventional Commits stílusú commit történet.
-- [ ] A seed adatokkal (`V2__seed_data.sql`) azonnal láthatók a statisztikai grafikonok a dashboardon.
+- [x] Minden előírt teszt létezik és sikeres (Base62, `410 Gone` lejárat, `409 Conflict` ütközés, `429` rate limit, Testcontainers end-to-end).
+- [x] Nincs jelszó vagy titkos kulcs a repóban (`.env.example` használatban).
+- [x] Conventional Commits stílusú commit történet.
+- [x] A seed adatokkal (`V2__seed_data.sql`) azonnal láthatók a statisztikai grafikonok a dashboardon.
