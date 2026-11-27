@@ -103,14 +103,14 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
 
 ## 2. Fázis — Statisztikák, Rate Limiting, Redis Cache és Swagger
 
-- [ ] **TASK-201** `[P1]` **Statisztikai lekérdezések és végpont (`GET /api/urls/{shortCode}/stats`)**
+- [x] **TASK-201** `[P1]` **Statisztikai lekérdezések és végpont (`GET /api/urls/{shortCode}/stats`)**
   * **Függőség:** `TASK-103`, `TASK-107`
   * **Leírás:** `AnalyticsService` és aggregáló repository lekérdezések implementálása az `idx_click_events_url_date` index kihasználásával.
   * **Elfogadási kritériumok:**
     * Visszaadja az összes kattintásszámot, az alap URL metaadatokat, a napi bontású kattintásokat (`DATE(clicked_at)`, `COUNT(*)`), és a böngésző szerinti megoszlást.
     * Nem létező `shortCode` esetén `404 Not Found`.
 
-- [ ] **TASK-202** `[P1]` **IP-alapú Rate Limiting (`POST /api/urls`)**
+- [x] **TASK-202** `[P1]` **IP-alapú Rate Limiting (`POST /api/urls`)**
   * **Függőség:** `TASK-105`, `TASK-106`
   * **Leírás:** Spring Filter vagy Interceptor szintű rate limiter (pl. max. 10 kérés / perc / IP) Bucket4j (in-memory) vagy Redis `INCR` + `EXPIRE` alapon.
   * **Elfogadási kritériumok:**
@@ -118,7 +118,7 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * Limit túllépésekor `429 Too Many Requests` választ és `Retry-After` fejlécet ad vissza.
     * Konfigurálható limit és időablak `application.yml`-ből (teszteléshez könnyen paraméterezhető).
 
-- [ ] **TASK-203** `[P1]` **Redis gyorsítótár feloldáshoz és cache invalidálás**
+- [x] **TASK-203** `[P1]` **Redis gyorsítótár feloldáshoz és cache invalidálás**
   * **Függőség:** `TASK-106`, `TASK-107`
   * **Leírás:** A `shortCode -> originalUrl` (és `expiresAt`) feloldás gyorsítótárazása Redisben TTL-lel, valamint invalidálás törléskor.
   * **Elfogadási kritériumok:**
@@ -126,14 +126,14 @@ Ez a backlog a [PRD.md](./PRD.md) alapján készült, és a fejlesztés során k
     * `DELETE /api/urls/{shortCode}` azonnal törli a kulcsot a Redisből (cache invalidálás).
     * Redis átmeneti kiesése esetén az alkalmazás biztonságosan visszaesik az adatbázisra (graceful fallback).
 
-- [ ] **TASK-204** `[P1]` **OpenAPI / Swagger UI és CORS konfiguráció**
+- [x] **TASK-204** `[P1]` **OpenAPI / Swagger UI és CORS konfiguráció**
   * **Függőség:** `TASK-106`, `TASK-201`
   * **Leírás:** Springdoc OpenAPI konfigurálása végpont-dokumentációval, valamint CORS beállítás a frontend számára.
   * **Elfogadási kritériumok:**
     * A `/swagger-ui.html` (és `/v3/api-docs`) elérhető és minden API végpontot, DTO-t, státuszkódot pontosan dokumentál.
     * A `CorsConfig` engedélyezi a frontend originről érkező hívásokat (`GET`, `POST`, `DELETE`, stb.).
 
-- [ ] **TASK-205** `[P1]` **2. fázis Unit és Integrációs tesztek**
+- [x] **TASK-205** `[P1]` **2. fázis Unit és Integrációs tesztek**
   * **Függőség:** `TASK-201`, `TASK-202`, `TASK-203`
   * **Leírás:** Rate limiter és statisztikai végpont tesztelése.
   * **Elfogadási kritériumok:**
