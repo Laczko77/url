@@ -2,7 +2,6 @@ import { FormEvent, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
-  Calendar,
   Check,
   Copy,
   ExternalLink,
@@ -160,11 +159,10 @@ export function ShortenerForm({ onCreated }: ShortenerFormProps) {
               Lejárati időpont <span className="optional-tag">opcionális</span>
             </label>
             <div className="input-shell">
-              <Calendar size={15} className="input-icon" />
               <input
                 id="expires-at"
                 type="datetime-local"
-                className="form-input form-input--icon"
+                className="form-input"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
                 disabled={submitting}

@@ -197,6 +197,7 @@ export function StatsPanel({ stats, loading, error }: StatsPanelProps) {
                       strokeWidth={2.25}
                       fillOpacity={1}
                       fill="url(#clickAreaGradient)"
+                      isAnimationActive={false}
                       activeDot={{ r: 4.5, fill: '#c84323', stroke: '#ffffff', strokeWidth: 2 }}
                     />
                   </AreaChart>
@@ -223,7 +224,13 @@ export function StatsPanel({ stats, loading, error }: StatsPanelProps) {
                       formatter={(value: number) => [`${value} kattintás`, 'Napi forgalom']}
                       labelFormatter={(label) => `Dátum: ${label}`}
                     />
-                    <Bar dataKey="clicks" fill="#181715" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                    <Bar
+                      dataKey="clicks"
+                      fill="#181715"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={36}
+                      isAnimationActive={false}
+                    />
                   </BarChart>
                 )}
               </ResponsiveContainer>
@@ -251,6 +258,7 @@ export function StatsPanel({ stats, loading, error }: StatsPanelProps) {
                       paddingAngle={2}
                       stroke="#f8f7f3"
                       strokeWidth={2}
+                      isAnimationActive={false}
                     >
                       {stats.browserBreakdown.map((entry, idx) => (
                         <Cell

@@ -764,6 +764,7 @@ input {
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--ink-primary);
+  white-space: nowrap;
 }
 
 .short-link:hover {
@@ -798,7 +799,7 @@ input {
 
 .original-url {
   display: block;
-  max-width: clamp(160px, 16vw, 240px);
+  max-width: clamp(130px, 12.5vw, 200px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -839,6 +840,7 @@ input {
   font-size: 0.79rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
+  white-space: nowrap;
 }
 
 .row-actions {
