@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { MouseEvent, useMemo, useState } from 'react';
 import {
-  BarChart3,
+  BarChart2,
   Check,
   Copy,
   ExternalLink,
@@ -52,20 +52,29 @@ export function LinksTable({
     }
   }
 
+  function handleRowClick(event: MouseEvent<HTMLTableRowElement>, shortCode: string) {
+    const target = event.target as HTMLElement;
+    if (target.closest('a, button')) {
+      return;
+    }
+    onSelectStats(shortCode);
+  }
+
   return (
     <section className="card table-card" aria-labelledby="top-links-heading">
       <div className="section-header">
         <div>
-          <h2 id="top-links-heading" className="card-title">
-            Top linkek
-          </h2>
-          <p className="card-subtitle">
-            Kattintásszám szerint rendezve ({links.length} aktív/lejárt bejegyzés)
-          </p>
+          <div className="section-title-row">
+            <h2 id="top-links-heading" className="card-title">
+              Top linkek
+            </h2>
+            <span className="count-chip">{links.length}</span>
+          </div>
+          <p className="card-subtitle">Kattintásszám szerint rendezve</p>
         </div>
 
         <div className="search-box">
-          <Search size={15} className="search-box__icon" />
+          <Search size={14} className="search-box__icon" />
           <input
             type="search"
             className="search-box__input"
@@ -113,7 +122,8 @@ export function LinksTable({
                 return (
                   <tr
                     key={item.id}
-                    className={isSelected ? 'table-row--selected' : undefined}
+                    className={`table-row ${isSelected ? 'table-row--selected' : ''}`}
+                    onClick={(event) => handleRowClick(event, item.shortCode)}
                   >
                     <td>
                       <div className="short-cell">
@@ -126,7 +136,7 @@ export function LinksTable({
                             title={`Megnyitás: ${item.shortUrl}`}
                           >
                             <span>/{item.shortCode}</span>
-                            <ExternalLink size={13} />
+                            <ExternalLink size={12} />
                           </a>
                           <button
                             type="button"
@@ -135,7 +145,7 @@ export function LinksTable({
                             title="Rövid URL másolása"
                             aria-label={`${item.shortCode} másolása`}
                           >
-                            {isCopied ? <Check size={14} /> : <Copy size={14} />}
+                            {isCopied ? <Check size={13} /> : <Copy size={13} />}
                           </button>
                         </div>
                         <span className={`badge ${item.customAlias ? 'badge-accent' : 'badge-muted'}`}>
@@ -157,7 +167,7 @@ export function LinksTable({
                     </td>
 
                     <td className="text-right">
-                      <span className="click-pill">{item.clickCount.toLocaleString('hu-HU')}</span>
+                      <span className="click-count">{item.clickCount.toLocaleString('hu-HU')}</span>
                     </td>
 
                     <td>
@@ -168,7 +178,10 @@ export function LinksTable({
                       ) : item.expiresAt ? (
                         <span className="expiry-text">{formatDateTime(item.expiresAt)}</span>
                       ) : (
-                        <span className="badge badge-muted">Örökös</span>
+                        <span className="expiry-status">
+                          <span className="status-dot" aria-hidden="true" />
+                          Örökös
+                        </span>
                       )}
                     </td>
 
@@ -176,10 +189,11 @@ export function LinksTable({
                       <div className="row-actions">
                         <button
                           type="button"
-                          className={`btn btn-sm ${isSelected ? 'btn-primary' : 'btn-secondary'}`}
+                          className={`btn btn-sm ${isSelected ? 'btn-accent-active' : 'btn-secondary'}`}
                           onClick={() => onSelectStats(item.shortCode)}
+                          aria-pressed={isSelected}
                         >
-                          <BarChart3 size={14} />
+                          <BarChart2 size={13} />
                           Statisztika
                         </button>
                         <button

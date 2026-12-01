@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AlertCircle,
-  BookOpen,
-  Link as LinkIcon,
-  MousePointerClick,
-  RefreshCw,
-  Sparkles,
-  Trophy,
-  Zap,
-} from 'lucide-react';
+import { AlertCircle, ArrowUpRight, RefreshCw } from 'lucide-react';
 import {
   SWAGGER_UI_URL,
   deleteShortUrl,
@@ -87,7 +78,7 @@ export function App() {
   function handleSelectStats(shortCode: string) {
     setSelectedShortCode(shortCode);
     void loadStats(shortCode);
-    if (window.innerWidth < 1024) {
+    if (window.innerWidth < 1200) {
       statsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
@@ -108,29 +99,40 @@ export function App() {
   const metrics = useMemo(() => {
     const totalClicks = links.reduce((sum, item) => sum + item.clickCount, 0);
     const customAliases = links.filter((item) => item.customAlias).length;
+    const base62Count = links.length - customAliases;
+    const aliasShare = links.length > 0 ? Math.round((customAliases / links.length) * 100) : 0;
     const topLink = links[0] ?? null;
     return {
       totalLinks: links.length,
       totalClicks,
       customAliases,
+      base62Count,
+      aliasShare,
       topLink,
     };
   }, [links]);
 
   return (
     <div className="app-shell">
-      <div className="ambient-glow ambient-glow--top" aria-hidden="true" />
-      <div className="ambient-glow ambient-glow--right" aria-hidden="true" />
-
       <header className="topbar">
         <div className="container topbar__inner">
           <div className="brand">
-            <div className="brand__logo">
-              <Zap size={20} />
+            <div className="brand__mark" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="7" fill="#181715" />
+                <path
+                  d="M10.5 22.5L19 9.5"
+                  stroke="#F4F2ED"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                />
+                <circle cx="22" cy="21" r="3" fill="#C84323" />
+              </svg>
             </div>
-            <div>
+            <div className="brand__text">
               <h1 className="brand__name">LinkPulse</h1>
-              <p className="brand__tagline">URL-rövidítő &amp; valós idejű forgalmi analitika</p>
+              <span className="brand__divider" aria-hidden="true" />
+              <p className="brand__tagline">URL-rövidítő és forgalmi analitika</p>
             </div>
           </div>
 
@@ -141,7 +143,7 @@ export function App() {
               onClick={() => void loadLinks(selectedShortCode)}
               disabled={linksLoading}
             >
-              <RefreshCw size={15} className={linksLoading ? 'spin' : ''} />
+              <RefreshCw size={14} className={linksLoading ? 'spin' : ''} />
               Frissítés
             </button>
             <a
@@ -150,8 +152,8 @@ export function App() {
               rel="noreferrer"
               className="btn btn-ghost"
             >
-              <BookOpen size={15} />
               Swagger API
+              <ArrowUpRight size={14} />
             </a>
           </div>
         </div>
@@ -160,55 +162,56 @@ export function App() {
       <main className="container main-content">
         <ShortenerForm onCreated={handleCreated} />
 
-        <section className="kpi-grid" aria-label="Összesített mutatók">
-          <article className="kpi-card">
-            <div className="kpi-card__icon kpi-card__icon--blue">
-              <LinkIcon size={18} />
-            </div>
-            <div>
-              <span className="kpi-card__label">Rövidített linkek</span>
-              <strong className="kpi-card__value">{metrics.totalLinks}</strong>
-            </div>
-          </article>
+        <section className="metrics-strip" aria-label="Összesített mutatók">
+          <div className="metric-cell">
+            <span className="metric-cell__label">Rövidített linkek</span>
+            <strong className="metric-cell__value">{metrics.totalLinks}</strong>
+            <span className="metric-cell__meta">
+              {metrics.base62Count} Base62 · {metrics.customAliases} egyedi
+            </span>
+          </div>
 
-          <article className="kpi-card">
-            <div className="kpi-card__icon kpi-card__icon--cyan">
-              <MousePointerClick size={18} />
-            </div>
-            <div>
-              <span className="kpi-card__label">Összes kattintás</span>
-              <strong className="kpi-card__value">
-                {metrics.totalClicks.toLocaleString('hu-HU')}
+          <div className="metric-cell">
+            <span className="metric-cell__label">Összes kattintás</span>
+            <strong className="metric-cell__value">
+              {metrics.totalClicks.toLocaleString('hu-HU')}
+            </strong>
+            <span className="metric-cell__meta">rögzített átirányítás</span>
+          </div>
+
+          <div className="metric-cell">
+            <span className="metric-cell__label">Egyedi aliasok</span>
+            <strong className="metric-cell__value">{metrics.customAliases}</strong>
+            <span className="metric-cell__meta">{metrics.aliasShare}% arány az összesből</span>
+          </div>
+
+          {metrics.topLink ? (
+            <button
+              type="button"
+              className="metric-cell metric-cell--interactive"
+              onClick={() => handleSelectStats(metrics.topLink!.shortCode)}
+              title="Legnépszerűbb link statisztikájának megnyitása"
+            >
+              <span className="metric-cell__label">Legaktívabb link</span>
+              <strong className="metric-cell__value metric-cell__value--mono">
+                /{metrics.topLink.shortCode}
               </strong>
+              <span className="metric-cell__meta">
+                {metrics.topLink.clickCount.toLocaleString('hu-HU')} kattintás
+              </span>
+            </button>
+          ) : (
+            <div className="metric-cell">
+              <span className="metric-cell__label">Legaktívabb link</span>
+              <strong className="metric-cell__value metric-cell__value--mono">—</strong>
+              <span className="metric-cell__meta">még nincs adat</span>
             </div>
-          </article>
-
-          <article className="kpi-card">
-            <div className="kpi-card__icon kpi-card__icon--purple">
-              <Sparkles size={18} />
-            </div>
-            <div>
-              <span className="kpi-card__label">Egyedi aliasok</span>
-              <strong className="kpi-card__value">{metrics.customAliases}</strong>
-            </div>
-          </article>
-
-          <article className="kpi-card">
-            <div className="kpi-card__icon kpi-card__icon--emerald">
-              <Trophy size={18} />
-            </div>
-            <div>
-              <span className="kpi-card__label">Legnépszerűbb link</span>
-              <strong className="kpi-card__value kpi-card__value--mono">
-                {metrics.topLink ? `/${metrics.topLink.shortCode}` : '—'}
-              </strong>
-            </div>
-          </article>
+          )}
         </section>
 
         {linksError && (
           <div className="alert alert-error" role="alert">
-            <AlertCircle size={18} className="alert__icon" />
+            <AlertCircle size={17} className="alert__icon" />
             <div className="alert__content">
               <strong>Hiba az adatok betöltésekor</strong>
               <p>{linksError}</p>
@@ -216,17 +219,19 @@ export function App() {
           </div>
         )}
 
-        <div className="dashboard-grid">
-          <LinksTable
-            links={links}
-            loading={linksLoading}
-            selectedShortCode={selectedShortCode}
-            deletingCode={deletingCode}
-            onSelectStats={handleSelectStats}
-            onDelete={handleDelete}
-          />
+        <div className="workspace-split">
+          <div className="workspace-split__table">
+            <LinksTable
+              links={links}
+              loading={linksLoading}
+              selectedShortCode={selectedShortCode}
+              deletingCode={deletingCode}
+              onSelectStats={handleSelectStats}
+              onDelete={handleDelete}
+            />
+          </div>
 
-          <div ref={statsSectionRef}>
+          <div ref={statsSectionRef} className="workspace-split__stats">
             <StatsPanel
               stats={selectedStats}
               loading={statsLoading}
@@ -235,6 +240,21 @@ export function App() {
           </div>
         </div>
       </main>
+
+      <footer className="site-footer">
+        <div className="container site-footer__inner">
+          <span className="site-footer__mono">LinkPulse · Base62 · Redis · PostgreSQL</span>
+          <a
+            href={SWAGGER_UI_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="site-footer__link"
+          >
+            OpenAPI dokumentáció
+            <ArrowUpRight size={13} />
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }

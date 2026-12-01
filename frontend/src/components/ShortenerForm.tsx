@@ -1,14 +1,13 @@
 import { FormEvent, useState } from 'react';
 import {
   AlertCircle,
-  CalendarClock,
+  ArrowRight,
+  Calendar,
   Check,
   Copy,
   ExternalLink,
   Link2,
   Loader2,
-  Sparkles,
-  Tag,
 } from 'lucide-react';
 import { createShortUrl, formatApiError } from '../api/shortenerApi';
 import type { ShortUrlResponse } from '../types/shortener';
@@ -79,20 +78,17 @@ export function ShortenerForm({ onCreated }: ShortenerFormProps) {
   }
 
   return (
-    <section className="card hero-card" aria-labelledby="shortener-heading">
-      <div className="hero-card__header">
+    <section className="card composer-card" aria-labelledby="shortener-heading">
+      <div className="composer-card__header">
         <div>
-          <span className="eyebrow">
-            <Sparkles size={14} />
-            Base62 + Egyedi alias motor
-          </span>
           <h2 id="shortener-heading" className="card-title">
             Új rövid link létrehozása
           </h2>
           <p className="card-subtitle">
-            Illeszd be a hosszú webcímet, válassz opcionálisan saját aliast és lejárati időt.
+            Illeszd be a hosszú webcímet, és adj meg opcionálisan saját aliast vagy lejáratot.
           </p>
         </div>
+        <span className="tech-caption">Base62 / Alias · HTTP 302</span>
       </div>
 
       <form className="shortener-form" onSubmit={handleSubmit} noValidate>
@@ -100,37 +96,55 @@ export function ShortenerForm({ onCreated }: ShortenerFormProps) {
           <label htmlFor="original-url" className="form-label">
             Hosszú URL <span className="required-mark">*</span>
           </label>
-          <div className="input-with-icon">
-            <Link2 size={18} className="input-icon" />
-            <input
-              id="original-url"
-              type="url"
-              className="form-input form-input--icon"
-              placeholder="https://docs.spring.io/spring-boot/reference/web/index.html"
-              value={originalUrl}
-              onChange={(e) => setOriginalUrl(e.target.value)}
-              disabled={submitting}
-              required
-            />
+          <div className="composer-primary-row">
+            <div className="input-shell">
+              <Link2 size={16} className="input-icon" />
+              <input
+                id="original-url"
+                type="url"
+                className="form-input form-input--icon"
+                placeholder="https://docs.spring.io/spring-boot/reference/web/index.html"
+                value={originalUrl}
+                onChange={(e) => setOriginalUrl(e.target.value)}
+                disabled={submitting}
+                required
+              />
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-submit" disabled={submitting}>
+              {submitting ? (
+                <>
+                  <Loader2 size={16} className="spin" />
+                  Rövidítés...
+                </>
+              ) : (
+                <>
+                  Rövidítés
+                  <ArrowRight size={16} />
+                </>
+              )}
+            </button>
           </div>
           {errorState?.fieldErrors?.originalUrl && (
             <span className="field-error">{errorState.fieldErrors.originalUrl}</span>
           )}
         </div>
 
-        <div className="form-row">
+        <div className="composer-options-row">
           <div className="form-group">
             <label htmlFor="custom-alias" className="form-label">
               Egyedi alias <span className="optional-tag">opcionális</span>
             </label>
-            <div className="input-with-icon">
-              <Tag size={16} className="input-icon" />
+            <div className="input-shell">
+              <span className="input-prefix" aria-hidden="true">
+                /
+              </span>
               <input
                 id="custom-alias"
                 type="text"
                 maxLength={32}
-                className="form-input form-input--icon mono-input"
-                placeholder="pl. spring-guide-2026"
+                className="form-input form-input--prefixed mono-input"
+                placeholder="spring-guide-2026"
                 value={customAlias}
                 onChange={(e) => setCustomAlias(e.target.value)}
                 disabled={submitting}
@@ -145,8 +159,8 @@ export function ShortenerForm({ onCreated }: ShortenerFormProps) {
             <label htmlFor="expires-at" className="form-label">
               Lejárati időpont <span className="optional-tag">opcionális</span>
             </label>
-            <div className="input-with-icon">
-              <CalendarClock size={16} className="input-icon" />
+            <div className="input-shell">
+              <Calendar size={15} className="input-icon" />
               <input
                 id="expires-at"
                 type="datetime-local"
@@ -157,28 +171,12 @@ export function ShortenerForm({ onCreated }: ShortenerFormProps) {
               />
             </div>
           </div>
-
-          <div className="form-group form-group--submit">
-            <button type="submit" className="btn btn-primary btn-submit" disabled={submitting}>
-              {submitting ? (
-                <>
-                  <Loader2 size={18} className="spin" />
-                  Rövidítés...
-                </>
-              ) : (
-                <>
-                  <Sparkles size={18} />
-                  Rövidítés
-                </>
-              )}
-            </button>
-          </div>
         </div>
       </form>
 
       {errorState && (
         <div className="alert alert-error" role="alert">
-          <AlertCircle size={18} className="alert__icon" />
+          <AlertCircle size={17} className="alert__icon" />
           <div className="alert__content">
             <strong>{errorState.title}</strong>
             <p>{errorState.detail}</p>
@@ -189,7 +187,7 @@ export function ShortenerForm({ onCreated }: ShortenerFormProps) {
       {createdLink && (
         <div className="created-banner" role="status" aria-live="polite">
           <div className="created-banner__info">
-            <span className="created-banner__label">Sikeresen létrehozva</span>
+            <span className="created-banner__label">Létrehozva</span>
             <a
               href={createdLink.shortUrl}
               target="_blank"
@@ -197,22 +195,22 @@ export function ShortenerForm({ onCreated }: ShortenerFormProps) {
               className="created-banner__url"
             >
               <span>{createdLink.shortUrl}</span>
-              <ExternalLink size={15} />
+              <ExternalLink size={14} />
             </a>
           </div>
           <button
             type="button"
-            className={`btn ${copied ? 'btn-success' : 'btn-secondary'}`}
+            className={`btn btn-sm ${copied ? 'btn-success' : 'btn-secondary'}`}
             onClick={handleCopyCreated}
           >
             {copied ? (
               <>
-                <Check size={16} />
+                <Check size={14} />
                 Másolva!
               </>
             ) : (
               <>
-                <Copy size={16} />
+                <Copy size={14} />
                 Másolás
               </>
             )}
